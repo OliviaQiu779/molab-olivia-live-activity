@@ -3,7 +3,7 @@ import SwiftUI
 struct SessionView: View {
     @Environment(SessionStore.self) private var store
     @Binding var selection: AppTab
-    @State private var confirmingEnd = false
+    @Binding var confirmingEnd: Bool
 
     var body: some View {
         NavigationStack {
@@ -26,7 +26,9 @@ struct SessionView: View {
                                 get: { session.state.kind },
                                 set: { value in Task { await store.next(kind: value) } }
                             )) {
-                                ForEach(PromptKind.allCases) { Text($0.rawValue).tag($0) }
+                                ForEach(PromptKind.allCases) { stage in
+                                    Text(stage.rawValue).tag(stage).disabled(!session.deck.contains { $0.kind == stage })
+                                }
                             }.pickerStyle(.segmented).disabled(store.isBusy)
 
                             let isSaved = store.isSaved(prompt)

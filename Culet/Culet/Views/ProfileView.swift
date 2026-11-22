@@ -7,6 +7,8 @@ struct ProfileView: View {
     @AppStorage("culet.discreet") private var discreet = false
     @AppStorage("culet.displayName") private var displayName = "Olivia Q"
 
+    @State private var promptLibrary = PromptLibraryStore()
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -36,6 +38,9 @@ struct ProfileView: View {
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }.padding(.vertical, 12).accessibilityIdentifier("hint-mode-toggle")
+                            Divider()
+                            MyPromptsOnlyToggle(library: promptLibrary)
+                                .padding(.vertical, 12)
                         }
                     }.padding(.horizontal, 2)
 

@@ -32,6 +32,12 @@
 		000000000000000000000038 /* Culet/Views/SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000011 /* Culet/Views/SessionView.swift */; };
 		000000000000000000000044 /* CuletUITests/CuletUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003D /* CuletUITests/CuletUITests.swift */; };
 		1A2DA753804C43DEB16D8270 /* Culet/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1812037576324AD594122211 /* Culet/Assets.xcassets */; };
+		A20000000000000000000000 /* Culet/Models/PromptLibraryDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000000 /* Culet/Models/PromptLibraryDocument.swift */; };
+		A20000000000000000000001 /* Culet/Services/PromptLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* Culet/Services/PromptLibraryStore.swift */; };
+		A20000000000000000000002 /* Culet/Services/PromptGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* Culet/Services/PromptGenerator.swift */; };
+		A20000000000000000000003 /* Culet/Views/PromptLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* Culet/Views/PromptLibraryView.swift */; };
+		A20000000000000000000004 /* Culet/Shared/SessionPromptDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* Culet/Shared/SessionPromptDeck.swift */; };
+		A30000000000000000000004 /* Culet/Shared/SessionPromptDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* Culet/Shared/SessionPromptDeck.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -86,6 +92,11 @@
 		00000000000000000000003D /* CuletUITests/CuletUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuletUITests/CuletUITests.swift; sourceTree = "<group>"; };
 		00000000000000000000003E /* CuletUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = CuletUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1812037576324AD594122211 /* Culet/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Culet/Assets.xcassets; sourceTree = "<group>"; };
+		A10000000000000000000000 /* Culet/Models/PromptLibraryDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Culet/Models/PromptLibraryDocument.swift; sourceTree = "<group>"; };
+		A10000000000000000000001 /* Culet/Services/PromptLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Culet/Services/PromptLibraryStore.swift; sourceTree = "<group>"; };
+		A10000000000000000000002 /* Culet/Services/PromptGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Culet/Services/PromptGenerator.swift; sourceTree = "<group>"; };
+		A10000000000000000000003 /* Culet/Views/PromptLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Culet/Views/PromptLibraryView.swift; sourceTree = "<group>"; };
+		A10000000000000000000004 /* Culet/Shared/SessionPromptDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Culet/Shared/SessionPromptDeck.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -126,6 +137,11 @@
 		000000000000000000000013 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				A10000000000000000000000 /* Culet/Models/PromptLibraryDocument.swift */,
+				A10000000000000000000001 /* Culet/Services/PromptLibraryStore.swift */,
+				A10000000000000000000002 /* Culet/Services/PromptGenerator.swift */,
+				A10000000000000000000003 /* Culet/Views/PromptLibraryView.swift */,
+				A10000000000000000000004 /* Culet/Shared/SessionPromptDeck.swift */,
 				1812037576324AD594122211 /* Culet/Assets.xcassets */,
 				000000000000000000000004 /* Culet/App/CuletApp.swift */,
 				000000000000000000000005 /* Culet/Design/Theme.swift */,
@@ -271,6 +287,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A30000000000000000000004 /* Culet/Shared/SessionPromptDeck.swift in Sources */,
 				000000000000000000000018 /* Culet/Models/Conversation.swift in Sources */,
 				000000000000000000000019 /* Culet/Models/PromptCatalog.swift in Sources */,
 				00000000000000000000001A /* Culet/Models/PromptProgress.swift in Sources */,
@@ -286,6 +303,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A20000000000000000000000 /* Culet/Models/PromptLibraryDocument.swift in Sources */,
+				A20000000000000000000001 /* Culet/Services/PromptLibraryStore.swift in Sources */,
+				A20000000000000000000002 /* Culet/Services/PromptGenerator.swift in Sources */,
+				A20000000000000000000003 /* Culet/Views/PromptLibraryView.swift in Sources */,
+				A20000000000000000000004 /* Culet/Shared/SessionPromptDeck.swift in Sources */,
 				00000000000000000000002B /* Culet/App/CuletApp.swift in Sources */,
 				00000000000000000000002C /* Culet/Design/Theme.swift in Sources */,
 				00000000000000000000002D /* Culet/Models/Conversation.swift in Sources */,

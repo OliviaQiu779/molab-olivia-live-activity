@@ -2,6 +2,163 @@ import XCTest
 
 final class CuletUITests: XCTestCase {
     @MainActor
+    func testPersonalPromptGuidanceSheet() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["occasion-network"].waitForExistence(timeout: 10))
+        app.buttons["occasion-network"].tap()
+        let toggle = app.switches["my-prompts-only-toggle"]
+        for _ in 0..<5 {
+            if toggle.isHittable { break }
+            app.swipeUp()
+        }
+        if toggle.value as? String == "0" { toggle.tap() }
+        if app.buttons["guidance-cancel"].exists {
+            app.buttons["guidance-cancel"].tap()
+            toggle.tap()
+        } else {
+            app.buttons["prepare-back"].tap()
+            for _ in 0..<6 {
+                if app.buttons["occasion-travel"].isHittable { break }
+                app.swipeUp()
+            }
+            app.buttons["occasion-travel"].tap()
+            app.buttons["start-session"].tap()
+        }
+        let cancel = app.buttons["guidance-cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["guidance-write-prompt"].exists)
+        capture("Personal-Prompt-Bottom-Guidance")
+        cancel.tap()
+        XCTAssertFalse(app.buttons["guidance-write-prompt"].exists)
+    }
+
+    @MainActor
+    func testMyPromptsOnlyPreference() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["occasion-network"].waitForExistence(timeout: 10))
+        app.buttons["occasion-network"].tap()
+        app.buttons["open-prompt-library"].tap()
+        app.buttons["write-own-prompt"].tap()
+        let editor = app.textViews["prompt-editor-text"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        editor.tap()
+        editor.typeText("What is your favorite personal idea? " + UUID().uuidString.prefix(6))
+        app.buttons["save-library-prompt"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        let toggle = app.switches["my-prompts-only-toggle"]
+        for _ in 0..<5 {
+            if toggle.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(toggle.exists)
+        if toggle.value as? String == "1" { toggle.tap() }
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        app.buttons["prepare-back"].tap()
+        app.tabBars.buttons["Profile"].tap()
+        for _ in 0..<5 {
+            if toggle.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertEqual(toggle.value as? String, "1")
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, "0")
+    }
+
+    @MainActor
+    func testPromptLibraryJourney() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["occasion-network"].waitForExistence(timeout: 10))
+        app.buttons["occasion-network"].tap()
+        let entry = app.buttons["open-prompt-library"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        XCTAssertTrue(entry.label.contains("Prompt Library"))
+        capture("Library-Prepare-Entry")
+        entry.tap()
+        XCTAssertTrue(app.buttons["write-own-prompt"].waitForExistence(timeout: 5))
+        let filter = app.buttons["library-stage-filter"]
+        XCTAssertEqual(filter.value as? String, "All")
+        capture("Library-Refined-List")
+        filter.tap()
+        capture("Library-Stage-Filter")
+        app.buttons["Explore"].firstMatch.tap()
+        XCTAssertEqual(filter.value as? String, "Explore")
+        XCTAssertFalse(app.staticTexts["What brought you to this event?"].exists)
+        app.buttons["write-own-prompt"].tap()
+        let editor = app.textViews["prompt-editor-text"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        let stage = app.buttons["prompt-editor-stage"]
+        XCTAssertTrue(stage.exists)
+        XCTAssertFalse(app.buttons["prompt-stage-tag"].exists)
+        XCTAssertFalse(app.staticTexts["Add stage tag"].exists)
+        XCTAssertFalse(app.buttons["save-library-prompt"].isEnabled)
+        let original = "What would you create on a free weekend? " + UUID().uuidString.prefix(6)
+        editor.tap()
+        editor.typeText(original)
+        app.buttons["finish-prompt-writing"].tap()
+        stage.tap()
+        app.buttons["Wrap up"].firstMatch.tap()
+        stage.tap()
+        app.buttons["Explore"].firstMatch.tap()
+        capture("Library-Native-Stage")
+        app.buttons["save-library-prompt"].tap()
+        let row = app.cells.containing(.staticText, identifier: original).firstMatch
+        for _ in 0..<4 {
+            if row.exists && row.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.staticTexts["Written by you"].exists)
+        let restingTextX = row.staticTexts[original].frame.minX
+        row.swipeRight()
+        XCTAssertFalse(app.buttons["Edit"].firstMatch.exists, "A right swipe must not reveal actions")
+        row.swipeLeft()
+        XCTAssertTrue(app.buttons["Edit"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertLessThan(row.staticTexts[original].frame.minX, restingTextX - 60,
+                             "The prompt card must move left to reveal its actions on the right")
+        capture("Library-Left-Swipe")
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, original)
+        stage.tap()
+        app.buttons["Open"].firstMatch.tap()
+        app.buttons["save-library-prompt"].tap()
+        app.terminate()
+        app.launch()
+        app.buttons["occasion-network"].tap()
+        app.buttons["open-prompt-library"].tap()
+        filter.tap()
+        app.buttons["Open"].firstMatch.tap()
+        for _ in 0..<4 {
+            if row.exists && row.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.swipeLeft()
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertFalse(app.staticTexts[original].exists)
+        for _ in 0..<3 { app.swipeDown() }
+        filter.tap()
+        app.buttons["All"].firstMatch.tap()
+        XCTAssertEqual(filter.value as? String, "All")
+        app.buttons["generate-prompts"].tap()
+        XCTAssertTrue(app.textFields["prompt-generation-direction"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Apple Intelligence")).firstMatch.exists)
+        XCTAssertTrue(app.buttons["confirm-generate-prompts"].isEnabled, "An optional direction must not gate generation")
+        app.buttons["generation-stage"].tap()
+        app.buttons["Explore"].firstMatch.tap()
+        capture("Library-Clean-Generate")
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["write-own-prompt"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testConversationJourney() throws {
         continueAfterFailure = false
         let app = XCUIApplication()

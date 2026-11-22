@@ -1,3 +1,4 @@
+
 import SwiftUI
 
 @main
@@ -18,6 +19,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: AppTab = .home
     @State private var showingCustomScene = false
+    @State private var confirmingEnd = false
 
     var body: some View {
         @Bindable var store = store
@@ -26,15 +28,15 @@ struct RootView: View {
                 HomeView(selection: $selection, showingCustom: $showingCustomScene)
             }
             Tab("Session", systemImage: "waveform", value: AppTab.session) {
-                SessionView(selection: $selection)
+                SessionView(selection: $selection, confirmingEnd: $confirmingEnd)
             }
             Tab("Profile", systemImage: "person", value: AppTab.profile) {
                 ProfileView()
             }
         }
         .overlay(alignment: .bottom) {
-            if showingCustomScene {
-                // Cover the tab bar and Home content behind the native sheet’s bottom inset.
+            if showingCustomScene || confirmingEnd {
+                // Cover the tab bar and content behind the native sheet’s bottom inset.
                 CuletTheme.background
                     .frame(height: 96)
                     .ignoresSafeArea(edges: .bottom)

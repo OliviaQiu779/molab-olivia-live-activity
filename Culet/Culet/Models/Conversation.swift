@@ -12,11 +12,17 @@ enum PromptKind: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum PromptSource: String, Codable {
+    case yours, ai
+    var label: String { self == .yours ? "Yours" : "AI" }
+}
+
 struct ConversationPrompt: Codable, Hashable, Identifiable {
     let id: String
     let kind: PromptKind
     let text: String
     let hint: String
+    var source: PromptSource? = nil
 }
 
 struct Situation: Identifiable, Hashable, Codable {

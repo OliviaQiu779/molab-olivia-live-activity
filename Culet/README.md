@@ -22,7 +22,7 @@ For a simulator, select an iPhone running iOS 26 or later. No signing team, serv
 ## Interface
 
 - **Home:** fourteen scenes, search, categories, and custom scene names.
-- **Preparation:** enter a scene card, preview prompts, choose duration and conversation direction, then start.
+- **Preparation:** enter a scene card, preview prompts, choose duration and conversation direction, or open its Prompt Library from the configuration row below the preview.
 - **Session:** refresh prompts, choose Open / Explore / Wrap up, and end.
 - **Profile:** default preferences and ended-session count.
 - **Live Activity:** a compact gradient prompt card on the Lock Screen, with matching scene color and custom refresh/end buttons; expanded Dynamic Island uses the same card surface inside its system-owned black container.
@@ -41,7 +41,7 @@ Manual refresh uses `LiveActivityIntent`. Lock Screen interaction may require au
 
 The requested end time is a `staleDate`, not an exact background end schedule. Expired sessions are ended when the app runs or returns to the foreground, or when the user ends them. If Live Activities are disabled or unavailable, the app explains that and continues as an in-app session.
 
-Each of the fourteen built-in scenes has 24 distinct prompts: 8 Open, 8 Explore, and 8 Wrap up, with a short topic-specific cue for each prompt. There are 336 distinct built-in prompts and 24 additional general prompts for custom scenes. A direction does not repeat until all eight prompts have been shown. Switching direction, using the system refresh button, or relaunching preserves progress. Once a direction is exhausted, only that direction begins a new cycle. There is no AI generation, recording, or automatic background prompt rotation in this version.
+Each of the fourteen built-in scenes has 24 distinct prompts: 8 Open, 8 Explore, and 8 Wrap up, with a short topic-specific cue for each prompt. There are 336 distinct built-in prompts and 24 additional general prompts for custom scenes. A direction does not repeat until all eight prompts have been shown. Switching direction, using the system refresh button, or relaunching preserves progress. Once a direction is exhausted, only that direction begins a new cycle. Prompt Library now supports on-device AI generation when Apple Intelligence is available. In-app timers rotate prompts within a stage and advance stages; these timers do not run continuously while iOS suspends the app.
 
 This copy uses the existing Culet device-signing identity from your previous project. If updating an existing installation, retain your previously registered app bundle ID as `CULET_BUNDLE_ID` and the same team. Legacy preference keys are migrated when the bundle ID stays the same; a different bundle ID is a separate installation. End an old running activity before installing an updated build.
 
@@ -70,7 +70,7 @@ swiftc -module-cache-path /tmp/culet-module-cache Culet/Models/Conversation.swif
 /tmp/culet-prompt-checks
 ```
 
-Still deferred: scheduled starts, APNs rotation, AI personalization, accounts, sync, a final app icon, and distribution packaging.
+Still deferred: scheduled starts, APNs rotation, accounts, sync, a final app icon, and distribution packaging.
 
 ## Interaction and content update
 
@@ -78,6 +78,26 @@ End session opens a small custom gradient bottom sheet with a filled **End sessi
 
 Session no longer tells people to unlock their phone. The app does not change iOS authentication rules for system activity buttons. Profile contains preferences and the ended-session count; the account/storage disclaimer and conversation philosophy copy have been removed.
 
-The expanded prompt library is compiled locally into **both** app and widget extension. Activity attributes contain the scene ID and session metadata; content state contains an index, direction, and small visited-index history. Full prompt libraries are never serialized into activity attributes or updates. End a running activity before upgrading to this payload version. Local preferences are retained.
+The default prompt catalog is compiled locally into **both** app and widget extension. Activity attributes contain the scene ID and session metadata; content state contains an index, direction, and small visited-index history. Full prompt libraries are never serialized into activity attributes or updates. New sessions transmit only the current prompt alongside progress, so user-written and generated text can appear in the widget without sending the complete deck. End a running activity before upgrading to this payload version. Local preferences are retained.
 
 The previously proposed empty Session redesign was not adopted. The delivered empty state is retained in this update.
+
+## Prompt Library
+
+Each occasion has a labeled **Prompt Library** configuration row beneath the preview, with a live prompt count and trailing chevron; there is no leading icon. The navigation bar keeps its back button and centered Set the scene title. Equal, centered **Write Your Own** and **Generate** buttons sit above a count and stage menu (All / Open / Explore / Wrap up). Compact single-column cards, inset 32 points and at least 114 points high, show full prompt text with a restrained ocean-blue glow; personal entries have a pencil and Written by you signature. The background uses the existing Profile blue palette. Swipe the entire card right to reveal Edit (Culet green) and Delete (muted red) in transparent circular glass buttons on the left.
+
+- Write a prompt, then use the native Conversation stage menu below the text editor. New writing and generation inherit the active library stage, defaulting to Open when All is selected. Editing keeps the prompt’s ID and updates its source to Yours.
+- Generate accepts an optional direction and a stage selected from a three-option menu. Apple’s Foundation Models creates three suggestions; users select which to add. Try again generates new suggestions. No sample text is substituted when generation is unavailable.
+- AI generation requires Apple Intelligence to be supported, enabled, and downloaded on the device. The generation form has no permanent Apple Intelligence explanation. Generate is enabled with a blank optional direction; if the model is unavailable, attempting generation shows an actionable error alert. Manual writing remains available. No API key or server is required. Physical-device generation must be verified on an eligible iPhone.
+- Changes are saved atomically in Application Support/prompt-library.json, scoped by occasion ID. Deleted catalog prompts stay deleted across relaunches. A failed save leaves the editor and prior library intact. A damaged JSON file is not silently overwritten.
+- Each prompt supports up to 240 characters; each occasion supports up to 120 prompts. Duplicate text within the same occasion is rejected. All prompts can be removed, but an empty library cannot start a session.
+- Starting a session freezes its current library in Application Support/SessionPrompts/<session-id>.json. Changes made while that session is running apply to the next session. Live Activity intents read the frozen deck in the app process; the extension displays only the current prompt included in ContentState. No App Group or signing changes are needed. Legacy sessions retain their compiled deck.
+
+Additional persistence checks (from this directory):
+
+```sh
+swiftc -module-cache-path /tmp/culet-module-cache Culet/Models/Conversation.swift Culet/Models/PromptCatalog.swift Culet/Models/PromptProgress.swift Culet/Models/PromptLibraryDocument.swift Culet/Services/PromptLibraryStore.swift Checks/LibraryChecks.swift -o /tmp/culet-library-checks
+/tmp/culet-library-checks
+```
+
+`CuletUITests.testPromptLibraryJourney` exercises the native editor, stage tags, swipe actions, relaunch persistence, and generation setup. It does not assert real model output on a simulator.

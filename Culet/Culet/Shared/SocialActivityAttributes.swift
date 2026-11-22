@@ -13,14 +13,17 @@ struct SocialActivityAttributes: ActivityAttributes {
     let endsAt: Date
     let discreet: Bool
     var rotation: Int? = nil
+    var usesLibraryDeck: Bool? = nil
 
     var resolvedSceneID: String {
         sceneID ?? SituationLibrary.all.first(where: { $0.title == title })?.id ?? "custom-\(sessionID)"
     }
     var deck: [ConversationPrompt] {
-        PromptLibrary.deck(sceneID: resolvedSceneID, title: title)
+        if usesLibraryDeck == true { return SessionPromptDeck.load(sessionID: sessionID) ?? [] }
+        return PromptLibrary.deck(sceneID: resolvedSceneID, title: title)
     }
     func prompt(for state: ContentState) -> ConversationPrompt? {
+        if let prompt = state.displayedPrompt { return prompt }
         let prompts = deck
         if prompts.indices.contains(state.promptIndex), prompts[state.promptIndex].kind == state.kind {
             return prompts[state.promptIndex]

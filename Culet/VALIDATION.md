@@ -32,3 +32,26 @@ System activity captures come from Notification Center on an unlocked simulator.
 For an existing phone installation, keep its bundle ID and team. End any running activity before installing this update because its activity data schema now uses scene IDs and progress instead of embedded decks. Preferences and saved prompt objects are retained, including legacy preference-key migration.
 
 The latest UI refinement gives Keep going a full-width white capsule outline, matching the primary action height. Profile Hint Mode now contains only the toggle and short explanation; its example card and extra note are removed.
+
+
+## 2026-11-20 — Prompt Library
+
+- Original Culet project builds with Xcode 27 / iOS simulator; no signing identity or App Group changes.
+- `Checks/PromptChecks.swift`: passed the existing 336-topic prompt and rotation regression checks.
+- `Checks/LibraryChecks.swift`: passed per-scene JSON persistence, create/edit/delete, duplicate and length checks, atomic selection adds, corruption protection, empty library, and current-prompt activity payload budget.
+- `CuletUITests.testPromptLibraryJourney`: passed on iPhone 17 Pro / iOS 26.5, including native tag choice, swipe Edit/Delete, relaunch persistence, and generation setup.
+- `CuletUITests.testLiveActivityPresentation`: passed against the original repository, including activity text, refresh, bookmark handoff, and ending the session.
+- Real Foundation Models generation is not verified by these simulator tests. The simulator showed the Apple Intelligence availability explanation. Verify output on an eligible iPhone with Apple Intelligence enabled and its model downloaded.
+- Local test bundles are in the task workspace at `work/PromptLibraryJourney.xcresult` and `work/PromptLibraryActivity.xcresult`.
+
+
+## 2026-11-20 — Prompt Library layout refinement
+
+- Adopted equal Write your own / Generate buttons with a circular stage filter on the list header. All, Open, Explore, and Wrap up filtering runs locally; rows show full text and Yours without repeated stage pills.
+- Replaced the editor’s custom tag panel with a native Conversation stage menu below the writing field. Added keyboard Done and dismissal when changing stage.
+- Removed the permanent Apple Intelligence explanation from the generation form. A blank optional direction leaves Generate enabled; model availability failures are reported only after an attempt.
+- Preparation now displays an explicit conversation icon plus Prompt Library text rather than relying on an icon-only toolbar label.
+- Verified right-swipe Edit/Delete, the Culet green Edit action, muted red Delete action, and a smooth background fade.
+- Clean simulator build and updated `testPromptLibraryJourney` passed on iPhone 17 Pro / iOS 26.5, including filters, inherited stage, add/edit/delete, relaunch persistence, clear generation form, and enabled blank-direction action.
+- Final result: task workspace `work/PromptLibraryRefinedVerified.xcresult`. Screenshots: `work/prompt-library-refined-verified-screenshots`.
+- Actual model output remains dependent on device model availability and is not exercised by this UI test.

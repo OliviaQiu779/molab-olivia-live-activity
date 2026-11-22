@@ -17,6 +17,7 @@ struct PromptProgress: Codable, Hashable {
     var promptIndex: Int
     var kind: PromptKind
     var isPromptSaved = false
+    var displayedPrompt: ConversationPrompt? = nil
     private var timedDirection: PromptKind = .open
     private var lastPromptChange: Date?
     private(set) var seenIndices: [Int]
@@ -28,7 +29,7 @@ struct PromptProgress: Codable, Hashable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case promptIndex, kind, seenIndices, isPromptSaved, timedDirection, lastPromptChange
+        case promptIndex, kind, seenIndices, isPromptSaved, timedDirection, lastPromptChange, displayedPrompt
     }
 
     init(from decoder: Decoder) throws {
@@ -36,6 +37,7 @@ struct PromptProgress: Codable, Hashable {
         promptIndex = try container.decode(Int.self, forKey: .promptIndex)
         kind = try container.decode(PromptKind.self, forKey: .kind)
         isPromptSaved = try container.decodeIfPresent(Bool.self, forKey: .isPromptSaved) ?? false
+        displayedPrompt = try container.decodeIfPresent(ConversationPrompt.self, forKey: .displayedPrompt)
         timedDirection = try container.decodeIfPresent(PromptKind.self, forKey: .timedDirection) ?? .open
         lastPromptChange = try container.decodeIfPresent(Date.self, forKey: .lastPromptChange)
         seenIndices = try container.decodeIfPresent([Int].self, forKey: .seenIndices) ?? [promptIndex]

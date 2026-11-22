@@ -11,7 +11,8 @@ struct SessionSnapshot: Codable {
     var resolvedSceneID: String {
         sceneID ?? SituationLibrary.all.first(where: { $0.title == title })?.id ?? "custom-\(id)"
     }
-    var deck: [ConversationPrompt] { PromptLibrary.deck(sceneID: resolvedSceneID, title: title) }
+    var usesLibraryDeck: Bool? = nil
+    var deck: [ConversationPrompt] { attributes.deck }
     let startedAt: Date
     let endsAt: Date
     let discreet: Bool
@@ -24,10 +25,10 @@ struct SessionSnapshot: Codable {
     }
     var attributes: SocialActivityAttributes {
         .init(sessionID: id, sceneID: resolvedSceneID, title: title, colorIndex: colorIndex, symbol: symbol, startedAt: startedAt,
-              endsAt: endsAt, discreet: discreet, rotation: rotation)
+              endsAt: endsAt, discreet: discreet, rotation: rotation, usesLibraryDeck: usesLibraryDeck)
     }
 
-    init(situation: Situation, minutes: Int, kind: PromptKind, discreet: Bool, rotation: Int) {
+    init(situation: Situation, minutes: Int, kind: PromptKind, discreet: Bool, rotation: Int, deck: [ConversationPrompt]) throws {
         id = UUID().uuidString
         title = situation.title
         sceneID = situation.id
@@ -38,8 +39,12 @@ struct SessionSnapshot: Codable {
         endsAt = startedAt.addingTimeInterval(TimeInterval(duration * 60))
         self.discreet = discreet
         self.rotation = rotation
-        let initialDeck = PromptLibrary.deck(for: situation)
-        state = .init(promptIndex: initialDeck.firstIndex(where: { $0.kind == kind }) ?? 0, kind: kind)
+        guard let first = deck.first else { throw LibraryError.emptyDeck }
+        try SessionPromptDeck.save(deck, sessionID: id)
+        usesLibraryDeck = true
+        let index = deck.firstIndex(where: { $0.kind == kind }) ?? 0
+        state = .init(promptIndex: index, kind: deck[index].kind)
+        state.displayedPrompt = deck.indices.contains(index) ? deck[index] : first
         hasLiveActivity = false
     }
 
@@ -48,6 +53,7 @@ struct SessionSnapshot: Codable {
         id = a.sessionID; title = a.title; sceneID = a.sceneID; colorIndex = a.colorIndex; symbol = a.symbol
         startedAt = a.startedAt; endsAt = a.endsAt; discreet = a.discreet
         rotation = a.rotation
+        usesLibraryDeck = a.usesLibraryDeck
         state = activity.content.state
         hasLiveActivity = true
         state.normalize(in: deck)
@@ -114,7 +120,19 @@ final class SessionStore {
         guard !isBusy, session == nil else { return false }
         isBusy = true
         defer { isBusy = false }
-        var snapshot = SessionSnapshot(situation: situation, minutes: minutes, kind: kind, discreet: discreet, rotation: rotation)
+        var snapshot: SessionSnapshot
+        do {
+            let library = try PromptLibraryFile.current.load()
+            snapshot = try SessionSnapshot(situation: situation, minutes: minutes, kind: kind, discreet: discreet,
+                                           rotation: rotation, deck: library.deck(for: situation,
+                                               personalOnly: defaults.bool(forKey: "culet.myPromptsOnly")))
+        } catch {
+            notice = "Your prompt library couldn’t be prepared for this session. \(error.localizedDescription)"
+            return false
+        }
+        if snapshot.usesLibraryDeck == true, snapshot.deck.indices.contains(snapshot.state.promptIndex) {
+            snapshot.state.displayedPrompt = snapshot.deck[snapshot.state.promptIndex]
+        }
         snapshot.state.isPromptSaved = isSaved(snapshot.prompt)
         if ActivityAuthorizationInfo().areActivitiesEnabled {
             do {
@@ -148,6 +166,9 @@ final class SessionStore {
                                                        rotation: snapshot.rotation, now: now)
         if !refreshed || (kind != nil && kind != snapshot.state.kind) {
             snapshot.state.advance(in: deck, to: kind, at: now)
+        }
+        if snapshot.usesLibraryDeck == true, snapshot.deck.indices.contains(snapshot.state.promptIndex) {
+            snapshot.state.displayedPrompt = snapshot.deck[snapshot.state.promptIndex]
         }
         snapshot.state.isPromptSaved = isSaved(snapshot.prompt)
         session = snapshot
@@ -218,6 +239,9 @@ final class SessionStore {
 
         isBusy = true
         defer { isBusy = false }
+        if snapshot.usesLibraryDeck == true, snapshot.deck.indices.contains(snapshot.state.promptIndex) {
+            snapshot.state.displayedPrompt = snapshot.deck[snapshot.state.promptIndex]
+        }
         snapshot.state.isPromptSaved = isSaved(snapshot.prompt)
         session = snapshot
         if let activity {
@@ -257,6 +281,7 @@ final class SessionStore {
             completedCount += 1
             defaults.set(completedCount, forKey: "culet.completed")
         }
+        if let session { SessionPromptDeck.remove(sessionID: session.id) }
         contentTask?.cancel(); stateTask?.cancel(); sessionTimer?.cancel()
         contentTask = nil; stateTask = nil; sessionTimer = nil; activity = nil
         session = nil
