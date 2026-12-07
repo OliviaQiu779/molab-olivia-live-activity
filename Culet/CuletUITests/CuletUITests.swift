@@ -2,6 +2,36 @@ import XCTest
 
 final class CuletUITests: XCTestCase {
     @MainActor
+    func testWebParitySurfaces() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["occasion-network"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Session"].tap()
+        XCTAssertTrue(app.buttons["Find your occasion"].waitForExistence(timeout: 5))
+        capture("Web-Parity-Session-Empty")
+        app.tabBars.buttons["Home"].tap()
+        app.buttons["occasion-network"].tap()
+        app.buttons["open-prompt-library"].tap()
+        let back = app.buttons["library-back"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["generate-prompts"].label.contains("Generate Prompts"))
+        capture("Web-Parity-Prompt-Library")
+        let initialY = back.frame.minY
+        app.swipeUp()
+        XCTAssertTrue(!back.exists || back.frame.maxY < initialY,
+                      "The library header must scroll with the content")
+        capture("Web-Parity-Library-Scrolled")
+        for _ in 0..<6 {
+            if back.isHittable { break }
+            app.swipeDown()
+        }
+        XCTAssertTrue(back.isHittable)
+        back.tap()
+        XCTAssertTrue(app.buttons["open-prompt-library"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testPersonalPromptGuidanceSheet() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -48,7 +78,7 @@ final class CuletUITests: XCTestCase {
         editor.tap()
         editor.typeText("What is your favorite personal idea? " + UUID().uuidString.prefix(6))
         app.buttons["save-library-prompt"].tap()
-        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["library-back"].tap()
         let toggle = app.switches["my-prompts-only-toggle"]
         for _ in 0..<5 {
             if toggle.isHittable { break }

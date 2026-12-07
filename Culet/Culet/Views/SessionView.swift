@@ -137,11 +137,11 @@ struct SessionView: View {
         .background {
             LinearGradient(
                 stops: [
-                    .init(color: BlueLighting.deep, location: 0),
-                    .init(color: BlueLighting.ocean, location: 0.22),
-                    .init(color: BlueLighting.silver, location: 0.53),
-                    .init(color: BlueLighting.mist, location: 0.75),
-                    .init(color: BlueLighting.edgeBlue, location: 1)
+                    .init(color: Color(red: 48.0 / 255, green: 94.0 / 255, blue: 130.0 / 255), location: 0),
+                    .init(color: Color(red: 64.0 / 255, green: 120.0 / 255, blue: 159.0 / 255), location: 0.22),
+                    .init(color: Color(red: 209.0 / 255, green: 220.0 / 255, blue: 225.0 / 255), location: 0.53),
+                    .init(color: Color(red: 161.0 / 255, green: 199.0 / 255, blue: 211.0 / 255), location: 0.75),
+                    .init(color: Color(red: 140.0 / 255, green: 165.0 / 255, blue: 209.0 / 255), location: 1)
                 ],
                 startPoint: .leading,
                 endPoint: .trailing
@@ -149,15 +149,12 @@ struct SessionView: View {
             .mask {
                 LinearGradient(
                     stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black.opacity(0.60), location: 0.14),
-                        .init(color: .black.opacity(0.20), location: 0.29),
-                        .init(color: .clear, location: 0.48)
+                        .init(color: .black.opacity(187.0 / 255), location: 0),
+                        .init(color: .clear, location: 0.52)
                     ],
                     startPoint: .bottom, endPoint: .top
                 )
             }
-            .opacity(0.76)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -201,12 +198,14 @@ private struct SessionOccasionButtonStyle: ButtonStyle {
 private struct SessionEmptyCardStack: View {
     var body: some View {
         ZStack {
-            CuletCardSurface(tint: BlueLighting.mist, secondaryTint: BlueLighting.ocean, cornerRadius: 16)
+            SessionEmptyBackCard(highlight: Color(red: 164.0 / 255, green: 203.0 / 255, blue: 215.0 / 255).opacity(0.80),
+                                 middle: Color(red: 36.0 / 255, green: 68.0 / 255, blue: 84.0 / 255))
                 .frame(width: 65, height: 69)
                 .rotationEffect(.degrees(-12))
                 .offset(x: -37)
 
-            CuletCardSurface(tint: BlueLighting.ocean, secondaryTint: BlueLighting.mist, cornerRadius: 16)
+            SessionEmptyBackCard(highlight: Color(red: 71.0 / 255, green: 127.0 / 255, blue: 167.0 / 255).opacity(235.0 / 255),
+                                 middle: Color(red: 32.0 / 255, green: 56.0 / 255, blue: 73.0 / 255))
                 .frame(width: 65, height: 69)
                 .rotationEffect(.degrees(12))
                 .offset(x: 37)
@@ -225,6 +224,35 @@ private struct SessionEmptyCardStack: View {
         .frame(width: 212, height: 103)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+    }
+}
+
+/// Same colors as the web Session empty-state cards; no changes to scene cards.
+private struct SessionEmptyBackCard: View {
+    let highlight: Color
+    let middle: Color
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    private let base = Color(red: 15.0 / 255, green: 21.0 / 255, blue: 27.0 / 255)
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                base
+                if reduceTransparency {
+                    middle
+                } else {
+                    RadialGradient(stops: [
+                        .init(color: highlight, location: 0),
+                        .init(color: middle, location: 0.60),
+                        .init(color: base, location: 1)
+                    ], center: .init(x: 0.88, y: 0.16), startRadius: 0,
+                       endRadius: hypot(geometry.size.width * 0.88, geometry.size.height * 0.84))
+                }
+            }
+        }
+        .clipShape(.rect(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.white.opacity(0.145), lineWidth: 1))
     }
 }
 

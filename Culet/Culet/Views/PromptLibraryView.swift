@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PromptLibraryView: View {
+    @Environment(\.dismiss) private var dismiss
     @Environment(SessionStore.self) private var sessions
     @Environment(PromptLibraryStore.self) private var library
     let situation: Situation
@@ -15,6 +16,10 @@ struct PromptLibraryView: View {
 
     var body: some View {
         List {
+            libraryHeader
+                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(situation.title == "Networking Event" ? "Networking" : situation.title)
@@ -25,13 +30,12 @@ struct PromptLibraryView: View {
                         .font(.subheadline).foregroundStyle(BlueLighting.silver.opacity(0.75))
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, 12)
                 VStack(spacing: 9) {
                     Button { editor = .init(prompt: nil, initialKind: selectedKind ?? .open) } label: {
                         creationRow("Write Prompts", detail: "Make room for your own questions.", icon: "pencil.line")
                     }.accessibilityIdentifier("write-own-prompt")
                     Button { showingGenerator = true } label: {
-                        creationRow("Generate", detail: "Find a fresh conversation starter.", icon: "sparkles")
+                        creationRow("Generate Prompts", detail: "Find a fresh conversation starter.", icon: "sparkles")
                     }.accessibilityIdentifier("generate-prompts")
                 }
                 .buttonStyle(.plain)
@@ -65,7 +69,7 @@ struct PromptLibraryView: View {
                 }
                 .padding(.top, 8)
             }
-            .padding(.top, 15)
+            .padding(.top, 24)
             .listRowInsets(EdgeInsets(top: 0, leading: 25, bottom: 7, trailing: 25))
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
@@ -91,8 +95,9 @@ struct PromptLibraryView: View {
         .listStyle(.plain).scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 0)
         .listRowSpacing(0)
+        .contentMargins(.top, 0, for: .scrollContent)
         .modifier(LibraryBackground(blueFog: true))
-        .navigationTitle("Prompt Library").navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
         .onChange(of: selectedKind) { _, _ in revealedPromptID = nil }
         .fullScreenCover(item: $editor) { route in
@@ -108,6 +113,31 @@ struct PromptLibraryView: View {
             }.preferredColorScheme(.dark)
         }
     }
+    // The web header is part of the scrolling content, with no opaque toolbar panel.
+    private var libraryHeader: some View {
+        ZStack {
+            Text("Prompt Library")
+                .font(.system(size: 16, weight: .medium))
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("prompt-library-header")
+            HStack {
+                Button { dismiss() } label: {
+                    Image(systemName: "arrow.left")
+                        .font(.system(size: 19, weight: .regular))
+                        .frame(width: 44, height: 44)
+                        .background(LinearGradient(colors: [.white.opacity(0.08), .white.opacity(0.02)],
+                                                   startPoint: .topLeading, endPoint: .bottomTrailing), in: .circle)
+                        .overlay(Circle().strokeBorder(.white.opacity(0.19), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back")
+                .accessibilityIdentifier("library-back")
+                Spacer()
+            }
+        }
+        .frame(height: 64)
+    }
+
     private func creationRow(_ title: String, detail: String, icon: String) -> some View {
         HStack(spacing: 13) {
             Image(systemName: icon)
@@ -538,19 +568,23 @@ private struct LibraryBackground: ViewModifier {
         content.foregroundStyle(CuletTheme.ink)
             .background {
                 if blueFog {
-                    GeometryReader { geometry in
-                        CuletTheme.background.overlay {
-                            LinearGradient(stops: [
-                                .init(color: BlueLighting.mist.opacity(0.36), location: 0),
-                                .init(color: BlueLighting.midBlue.opacity(0.36), location: 0.13),
-                                .init(color: BlueLighting.deep.opacity(0.42), location: 0.28),
-                                .init(color: Color(red: 0.09, green: 0.145, blue: 0.184).opacity(0.52), location: 0.48),
-                                .init(color: .clear, location: 0.80)
-                            ], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    CuletTheme.background.ignoresSafeArea()
+                        .overlay(alignment: .topLeading) {
+                            GeometryReader { geometry in
+                                let radius = max(geometry.size.width * 1.1, 1)
+                                RadialGradient(stops: [
+                                    .init(color: BlueLighting.midBlue.opacity(0.61), location: 0),
+                                    .init(color: BlueLighting.deep.opacity(0.34), location: 0.52),
+                                    .init(color: .clear, location: 1)
+                                ], center: .topLeading, startRadius: 0, endRadius: radius)
+                                .frame(height: radius)
+                                .scaleEffect(x: 1, y: 340 / radius, anchor: .top)
+                            }
+                            .frame(height: 340)
+                            .ignoresSafeArea(edges: .top)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                         }
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                    }
-                    .ignoresSafeArea()
                 } else {
                 CuletTheme.background.ignoresSafeArea()
                     .overlay(alignment: .topLeading) {
