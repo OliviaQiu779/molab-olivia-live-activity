@@ -32,7 +32,7 @@ struct PromptLibraryView: View {
                 }
                 VStack(spacing: 9) {
                     Button { editor = .init(prompt: nil, initialKind: selectedKind ?? .open) } label: {
-                        creationRow("Write Prompts", detail: "Make room for your own questions.", icon: "pencil.line")
+                        creationRow("Write Prompts", detail: "Make room for your question.", icon: "pencil.line")
                     }.accessibilityIdentifier("write-own-prompt")
                     Button { showingGenerator = true } label: {
                         creationRow("Generate Prompts", detail: "Find a fresh conversation starter.", icon: "sparkles")

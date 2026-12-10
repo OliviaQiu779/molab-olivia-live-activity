@@ -55,8 +55,8 @@ struct PrepareView: View {
                             Spacer(minLength: 8)
                             Text("\(deck.count) prompts").foregroundStyle(CuletTheme.ink)
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(.secondary)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(CuletTheme.ink)
                         }
                         .font(.subheadline)
                         .frame(minHeight: 44)

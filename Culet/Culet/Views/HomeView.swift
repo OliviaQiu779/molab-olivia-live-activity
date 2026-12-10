@@ -163,35 +163,16 @@ struct HomeView: View {
                 .navigationTransition(.zoom(sourceID: situation.id, in: cards))
             }
             .sheet(isPresented: $showingCustom) {
-                NavigationStack {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 16) {
-                            Eyebrow(text: "Custom scene")
-                            Text("Set the scene.").font(.system(.largeTitle, weight: .light)).tracking(-1)
-                            TextField("e.g. My first book club", text: $customName)
-                                .padding(18).softPanel().submitLabel(.done)
-                                .accessibilityIdentifier("custom-name")
-                                .onSubmit(createCustomScene)
-                            Button("Continue", systemImage: "arrow.right", action: createCustomScene)
-                                .buttonStyle(PrimaryActionStyle())
-                                .disabled(trimmedCustomName.isEmpty)
-                                .opacity(trimmedCustomName.isEmpty ? 0.4 : 1)
-                        }
-                        .padding(.horizontal, 24)
-                        .padding(.top, 8)
-                        .padding(.bottom, 12)
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .culetScreen()
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showingCustom = false } } }
-                    .alert("Couldn’t save your occasion", isPresented: $showingCustomSaveError) {
-                        Button("OK", role: .cancel) {}
-                    } message: {
-                        Text("Your name is still here. Try again.")
-                    }
+                CustomSceneSheet(
+                    name: $customName,
+                    onContinue: createCustomScene,
+                    onCancel: { showingCustom = false }
+                )
+                .alert("Couldn’t save your occasion", isPresented: $showingCustomSaveError) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text("Your name is still here. Try again.")
                 }
-                .presentationDetents([.height(304), .large])
-                .preferredColorScheme(.dark)
             }
         }
     }
@@ -208,6 +189,72 @@ struct HomeView: View {
         } catch {
             showingCustomSaveError = true
         }
+    }
+}
+
+private struct CustomSceneSheet: View {
+    @Binding var name: String
+    let onContinue: () -> Void
+    let onCancel: () -> Void
+    @State private var contentHeight: CGFloat = 390
+
+    private var canContinue: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Image(systemName: "plus")
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(CuletTheme.accent)
+                .frame(width: 42, height: 42)
+                .background(BlueLighting.mist.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Set the scene.")
+                    .font(.system(.title, weight: .light)).tracking(-0.5)
+                    .accessibilityAddTraits(.isHeader)
+                TextField("e.g. My first book club", text: $name)
+                    .padding(18).softPanel().submitLabel(.done)
+                    .accessibilityIdentifier("custom-name")
+                    .onSubmit { if canContinue { onContinue() } }
+            }
+            VStack(spacing: 10) {
+                Button(action: onContinue) {
+                    Text("Continue")
+                        .font(.system(.subheadline, weight: .medium))
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .background(.white, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(!canContinue)
+                .opacity(canContinue ? 1 : 0.4)
+                .accessibilityIdentifier("custom-continue")
+                Button(action: onCancel) {
+                    Text("Cancel")
+                        .font(.system(.subheadline, weight: .medium)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1))
+                        .contentShape(.capsule)
+                }
+                .buttonStyle(.plain).accessibilityIdentifier("custom-cancel")
+            }
+            .padding(.top, 6)
+        }
+        .padding(.horizontal, 28).padding(.top, 30).padding(.bottom, 24)
+        .foregroundStyle(CuletTheme.ink)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        .presentationDetents([.height(contentHeight)])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(30)
+        .presentationBackground {
+            CuletTheme.background.overlay {
+                LinearGradient(colors: [BlueLighting.ocean.opacity(0.48), BlueLighting.deep.opacity(0.26), .clear],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            }.ignoresSafeArea()
+        }
+        .preferredColorScheme(.dark)
     }
 }
 
